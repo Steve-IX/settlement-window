@@ -1,0 +1,38 @@
+[Unit]
+# REAL-MONEY executor for the Euronext window engine (src/ibkr/liveMain.ts): smallest size,
+# strongest signals only. It never ran: the project closed on 2026-12-15 before live trading.
+#
+# DO NOT ENABLE OR START THIS WITHOUT THE OWNER. It sends nothing unless ALL of these hold:
+#   1. the LIVE IB Gateway's "Read-Only API" box is unticked (the owner, in the gateway window);
+#   2. data/ibkr-live/ARMED.json exists, in date, written by `pnpm ibkr:live --arm` with the arming
+#      phrase typed by the owner while the same account was logged in;
+#   3. data/ibkr-live/STOP does not exist;
+#   4. the decision is inside the arming file's markets and limits.
+# Without an arming file it waits and does not even connect. It accepts only a live port (4001) and
+# the account pinned in the arming file; any other session is refused for good (exit 3, no restart).
+# Records: data/ibkr-live/<date>/<stream>.jsonl.   Status: pnpm ibkr:live --status
+# Stop new orders at once: touch data/ibkr-live/STOP      Disarm: pnpm ibkr:live --disarm
+#
+# Install (not started, not enabled):
+#   sudo cp deploy/window-ibkr-live.service /etc/systemd/system/ && sudo systemctl daemon-reload
+# Start on a trading day, once armed:   sudo systemctl start window-ibkr-live
+# Watch:  tail -f logs/ibkr-live.log    Stop: sudo systemctl stop window-ibkr-live
+Description=LIVE (real money) trading of the Euronext window engine: needs the owner's arming
+After=network-online.target window-ibkr-record.service window-ibkr-record-aex.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=trader
+WorkingDirectory=/srv/settlement-window
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/bin/sh -c 'exec node_modules/.bin/tsx src/ibkr/liveMain.ts >> logs/ibkr-live.log 2>&1'
+Restart=on-failure
+RestartSec=20
+# 3 = not the armed account: stay down until the owner looks.
+RestartPreventExitStatus=3
+# SIGTERM reaches the executor (whole cgroup): it cancels its open orders first.
+TimeoutStopSec=15
+Nice=5
+
+# No [Install] section on purpose: this unit cannot be enabled to start at boot.

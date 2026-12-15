@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Deribit forward test after the 08:00 UTC expiry
+
+[Timer]
+OnCalendar=*-*-* 08:15:00 UTC
+# Catch up after the machine was off at 08:15.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

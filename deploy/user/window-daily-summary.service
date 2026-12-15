@@ -1,0 +1,11 @@
+[Unit]
+# Weekday notification after the 16:45 UK Euronext collector: settlement values and
+# what the shadow engine would have done (no orders are ever sent).
+Description=Notify today's settlement values and shadow results
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/settlement-window
+ExecStart=/srv/settlement-window/node_modules/.bin/tsx scripts/ibkr-watch.ts summary
+StandardOutput=append:/srv/settlement-window/logs/ibkr-watch.log
+StandardError=append:/srv/settlement-window/logs/ibkr-watch.log

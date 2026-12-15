@@ -1,0 +1,34 @@
+[Unit]
+# REHEARSAL of the real-money executor on the PAPER account (src/ibkr/liveMain.ts --rehearsal).
+# The same program, limits and order handling as live (strong streams only, 1 lot, immediate-or-cancel,
+# stale leg of a pair first, arming file, loss limits), but it accepts only a paper port (4002) and the
+# paper account pinned in data/ibkr-live-rehearsal/ARMED.json; any other session is refused for good
+# (exit 3, no restart). It ran on expiry days from 2026-12-15 until the project closed the same evening.
+# Records: data/ibkr-live-rehearsal/<date>/<stream>.jsonl.   Status: pnpm ibkr:live --rehearsal --status
+# Stop new orders at once: touch data/ibkr-live-rehearsal/STOP
+#
+# Install and start:
+#   sudo cp deploy/window-ibkr-live-rehearsal.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now window-ibkr-live-rehearsal
+# Watch:  tail -f logs/ibkr-live-rehearsal.log
+Description=Rehearsal of the live Euronext executor on the IBKR PAPER account
+After=network-online.target window-ibkr-record.service window-ibkr-record-aex.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=trader
+WorkingDirectory=/srv/settlement-window
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/bin/sh -c 'exec node_modules/.bin/tsx src/ibkr/liveMain.ts --rehearsal >> logs/ibkr-live-rehearsal.log 2>&1'
+Restart=on-failure
+RestartSec=20
+# 3 = not the armed paper account: stay down until someone looks.
+RestartPreventExitStatus=3
+# SIGTERM reaches the executor (whole cgroup): it cancels its open orders first.
+TimeoutStopSec=15
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

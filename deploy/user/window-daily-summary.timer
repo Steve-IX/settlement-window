@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily trading summary on weekdays at 16:55 UK
+
+[Timer]
+OnCalendar=Mon..Fri 16:55
+Persistent=true
+
+[Install]
+WantedBy=timers.target

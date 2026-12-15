@@ -1,0 +1,28 @@
+[Unit]
+# CAC 40 market-data RECORDER through IB Gateway (Interactive Brokers).
+# Market data only: no orders. IB Gateway runs separately, logged in by the owner
+# (API on 127.0.0.1:4001, "Read-Only API" ticked); the recorder waits for it.
+#
+# Install and start:
+#   sudo cp deploy/window-ibkr-record.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now window-ibkr-record
+# Watch:  journalctl -u window-ibkr-record -f     (or logs/ibkr-record.log)
+# Stop:   sudo systemctl stop window-ibkr-record
+Description=CAC 40 market-data recorder via IB Gateway (no orders)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=trader
+WorkingDirectory=/srv/settlement-window
+ExecStart=/srv/settlement-window/scripts/ibkr-record-forever.sh
+Restart=on-failure
+RestartSec=20
+# SIGTERM reaches the recorder too (whole cgroup), which closes the gzip stream cleanly.
+TimeoutStopSec=30
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

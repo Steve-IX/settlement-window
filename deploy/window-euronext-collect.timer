@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily CAC 40 collector after the Euronext close
+
+[Timer]
+# After the 17:30 close, in Paris time (moves with summer time).
+OnCalendar=Mon..Fri 17:45 Europe/Paris
+# Euronext serves only the current day, so a missed run is caught up the same evening at the latest.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

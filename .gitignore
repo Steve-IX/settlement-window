@@ -1,0 +1,81 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Keys and secrets
+keys/
+*.key
+*.pem
+*.p12
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+coverage/
+.nyc_output/
+
+# Database
+*.sqlite
+*.db
+
+# Temporary files
+tmp/
+temp/
+.cache/
+
+# Drizzle
+drizzle/meta/
+
+# ChromaDB local storage
+chroma_data/
+
+# Lock files (keep pnpm-lock.yaml)
+package-lock.json
+yarn.lock
+
+# Up/Down engine recordings and kill switch
+data/
+STOP
+
+# Secrets: any env file except the template
+.env.*
+!.env.example
+
+# Personal, machine-local files
+.claude/settings.local.json
+sessions-local.csv
+sessions-export.json
+
+# Exported AI-assistant chats (they can hold pasted secrets)
+cursor_*.md
+*.chat.md
+
+# Java build output (not part of this project)
+target/
+
+# Git bundles and archives
+*.bundle

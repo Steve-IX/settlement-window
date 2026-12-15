@@ -1,0 +1,27 @@
+[Unit]
+# Deribit options DATA RECORDER for one currency (instance name: btc or eth).
+# Public market data only: no account, no credentials, no orders.
+#
+# Install and start both:
+#   sudo cp deploy/window-deribit-record@.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now window-deribit-record@btc window-deribit-record@eth
+# Watch:  journalctl -u window-deribit-record@btc -f     (or logs/deribit-record-btc.log)
+# Stop:   sudo systemctl stop window-deribit-record@btc
+Description=Deribit %i options data recorder (public data only, no orders)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=trader
+WorkingDirectory=/srv/settlement-window
+ExecStart=/srv/settlement-window/scripts/deribit-record-forever.sh %i
+Restart=on-failure
+RestartSec=20
+# SIGTERM reaches the recorder too (whole cgroup), which closes the gzip stream cleanly.
+TimeoutStopSec=30
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

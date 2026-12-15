@@ -1,0 +1,26 @@
+[Unit]
+# Daily IBKR history top-up through IB Gateway (historical data only, no orders):
+# first the options that expired in the last days, every strike, 5-second bid/ask
+# 15:05-16:05 Paris (IBKR finds expired options for only about two days, so this
+# step goes first) with the front future's 5-second midpoints for the same days,
+# then yesterday's 5-second settlement windows and 1-minute bars
+# for the CAC 40 and the AEX, appended to data/ibkr-history/ (IBKR keeps 5-second
+# bars for only about six months, so this keeps our own copy growing).
+# Started by window-ibkr-history.timer.
+#
+# Install:
+#   sudo cp deploy/window-ibkr-history.service deploy/window-ibkr-history.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now window-ibkr-history.timer
+# Run now:  sudo systemctl start window-ibkr-history     Log: logs/ibkr-history.log
+Description=Top up the CAC 40 and AEX history (expired options, index) from IB Gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=trader
+WorkingDirectory=/srv/settlement-window
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/bin/sh -c 'T=node_modules/.bin/tsx; { for s in CAC40 EOE; do $T scripts/ibkr-history.ts options --symbol $s; $T scripts/ibkr-history.ts futures --symbol $s; done; for s in CAC40 EOE; do $T scripts/ibkr-history.ts windows --symbol $s && $T scripts/ibkr-history.ts minutes --symbol $s; done; } >> logs/ibkr-history.log 2>&1'
+Nice=10
+TimeoutStartSec=3h

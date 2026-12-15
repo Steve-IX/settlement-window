@@ -1,0 +1,20 @@
+[Unit]
+# Deribit FORWARD TEST (paper trading, no orders): replays the expiry the
+# recorders just captured and updates data/deribit-forward/scoreboard-*.txt.
+# Started daily by window-deribit-forward.timer (08:15 UTC).
+#
+# Install:
+#   sudo cp deploy/window-deribit-forward.service deploy/window-deribit-forward.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now window-deribit-forward.timer
+# Run now:  sudo systemctl start window-deribit-forward     Log: logs/deribit-forward.log
+Description=Deribit forward test: replay today's expiry (paper, no orders)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=trader
+WorkingDirectory=/srv/settlement-window
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/bin/sh -c 'node_modules/.bin/tsx scripts/deribit-forward.ts >> logs/deribit-forward.log 2>&1'
+Nice=10
+TimeoutStartSec=30min

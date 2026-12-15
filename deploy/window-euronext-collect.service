@@ -1,0 +1,21 @@
+[Unit]
+# Daily CAC 40 collector (free Euronext data, no account): saves the day's
+# 15-second index values and checks the settlement rule against Euronext's EDSP.
+# Started by window-euronext-collect.timer (Mon-Fri 17:45 Paris time).
+#
+# Install:
+#   sudo cp deploy/window-euronext-collect.service deploy/window-euronext-collect.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now window-euronext-collect.timer
+# Run now:  sudo systemctl start window-euronext-collect     Log: logs/euronext-collect.log
+Description=Collect today's CAC 40 intraday values and check the EDSP rule
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=trader
+WorkingDirectory=/srv/settlement-window
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/bin/sh -c 'node_modules/.bin/tsx scripts/euronext-collect.ts >> logs/euronext-collect.log 2>&1'
+Nice=10
+TimeoutStartSec=5min

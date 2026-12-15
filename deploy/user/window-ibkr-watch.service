@@ -1,0 +1,16 @@
+[Unit]
+# Desktop notification when an IBKR recorder has been disconnected or silent for
+# 10 minutes in market hours (usually: IB Gateway wants its weekly login).
+# Install (user units, they need the desktop session for notify-send):
+#   cp deploy/user/prediction-*.{service,timer} ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now window-ibkr-watch.timer window-daily-summary.timer
+Description=Check the IBKR recorders and notify when IB Gateway needs attention
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/settlement-window
+ExecStart=/srv/settlement-window/node_modules/.bin/tsx scripts/ibkr-watch.ts check
+StandardOutput=append:/srv/settlement-window/logs/ibkr-watch.log
+StandardError=append:/srv/settlement-window/logs/ibkr-watch.log
+Nice=10

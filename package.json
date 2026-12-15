@@ -1,0 +1,73 @@
+{
+  "name": "settlement-window",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trading the settlement averaging window of Euronext CAC 40 and AEX index options (and Deribit crypto options) through Interactive Brokers: recorders, pricing model, replay studies, paper and live executors. A research archive: no edge was proven.",
+  "type": "module",
+  "scripts": {
+    "deribit:record": "tsx src/deribit/recordMain.ts",
+    "deribit:replay": "tsx scripts/deribit-replay.ts",
+    "deribit:tardis": "tsx scripts/deribit-tardis-import.ts",
+    "deribit:history": "tsx scripts/deribit-history.ts",
+    "deribit:forward": "tsx scripts/deribit-forward.ts",
+    "euronext:collect": "tsx scripts/euronext-collect.ts",
+    "ibkr:record": "tsx src/ibkr/recordMain.ts",
+    "ibkr:history": "tsx scripts/ibkr-history.ts",
+    "ibkr:probe": "tsx scripts/ibkr-probe.ts",
+    "ibkr:paper": "tsx src/ibkr/paperMain.ts",
+    "ibkr:live": "tsx src/ibkr/liveMain.ts",
+    "euronext:study": "tsx scripts/euronext-window-study.ts",
+    "euronext:quotes": "tsx scripts/euronext-window-quotes.ts",
+    "euronext:chain": "tsx scripts/euronext-chain-study.ts",
+    "euronext:shadow": "tsx scripts/euronext-shadow-report.ts",
+    "euronext:paper": "tsx scripts/euronext-paper-report.ts",
+    "euronext:capacity": "tsx scripts/euronext-signal-capacity.ts",
+    "euronext:vol-forecast": "tsx scripts/euronext-vol-forecast.ts",
+    "euronext:future-lead": "tsx scripts/euronext-future-lead.ts",
+    "ibkr:watch": "tsx scripts/ibkr-watch.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:euronext": "vitest run tests/unit/euronext",
+    "test:ibkr": "vitest run tests/unit/ibkr",
+    "test:deribit": "vitest run tests/unit/deribit",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src scripts tests",
+    "lint:fix": "eslint src scripts tests --fix",
+    "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.ts\" \"tests/**/*.ts\""
+  },
+  "keywords": [
+    "options",
+    "euronext",
+    "cac40",
+    "aex",
+    "interactive-brokers",
+    "ibkr",
+    "deribit",
+    "settlement",
+    "backtesting",
+    "market-data"
+  ],
+  "license": "MIT",
+  "packageManager": "pnpm@10.15.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@stoqey/ib": "1.6.15",
+    "dotenv": "^16.4.5",
+    "rxjs": "^7.8.2",
+    "ws": "^8.18.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ws": "^8.5.12",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.3.3",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

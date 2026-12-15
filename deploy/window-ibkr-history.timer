@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily IBKR index history top-up (before the Euronext open)
+
+[Timer]
+# 07:15 Paris, Tuesday to Saturday: fetches the previous trading day.
+OnCalendar=Tue..Sat 07:15 Europe/Paris
+Persistent=true
+
+[Install]
+WantedBy=timers.target

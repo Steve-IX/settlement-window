@@ -1,0 +1,50 @@
+# Secret scanning for this repository (gitleaks).
+#
+# The pre-commit hook in .githooks/ runs `gitleaks protect --staged` with this
+# file, so a commit that contains a secret is refused. Enable it once per clone:
+#   git config core.hooksPath .githooks
+#
+# The default gitleaks rules miss some secret shapes (for example a database
+# password inside a connection string); the extra rules below cover them.
+
+title = "settlement-window gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "database-url-with-password"
+description = "Connection string with an embedded password"
+regex = '''(?i)\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|rediss)://[^:/\s'"`@]+:([^@\s'"`]{6,})@'''
+secretGroup = 1
+keywords = ["postgres", "mysql", "mongodb", "redis"]
+  [rules.allowlist]
+  # Documentation placeholders, not passwords. (gitleaks 8.16 tests allowlist
+  # regexes against the whole match, so these describe the full user:pass@ shape.)
+  regexes = ['''(?i)://[^:/\s'"`@]+:(?:\*+|password|your[-_a-z]*|\[[a-z_ -]+\]|<[^>]+>|\$\{?[a-z0-9_]+\}?|x+)@''']
+
+[[rules]]
+id = "neon-password"
+description = "Neon Postgres password"
+regex = '''\bnpg_[A-Za-z0-9]{12,}\b'''
+keywords = ["npg_"]
+
+[[rules]]
+id = "evm-private-key"
+description = "32-byte hex value assigned to a private-key-like name (EVM wallet key)"
+regex = '''(?i)(?:private[_-]?key|priv[_-]?key|signing[_-]?key|wallet[_-]?key|secret)[\w"'\]]*\s*[:=]\s*["'`]?(0x[0-9a-f]{64})\b'''
+secretGroup = 1
+keywords = ["key", "secret"]
+
+[allowlist]
+description = "Known placeholders and test fixtures"
+# Matched against the whole finding (gitleaks 8.16), so each pattern describes
+# the full placeholder, never a bare word that a real secret could contain.
+regexes = [
+  # The well-known test key 0x000...001 used by the websocket tests.
+  '''[:=]\s*["'`]?0x0{63}1\b''',
+  # PEM placeholders in the setup docs and the websocket test mock.
+  '''-----BEGIN PRIVATE KEY-----(?:\\n|\s)*(?:MOCK_KEY|\[YOUR-KEY\]|\.\.\.)(?:\\n|\s)*-----END''',
+  # KALSHI_SETUP.md names the PEM header in prose: "starts with `-----BEGIN PRIVATE KEY-----`)".
+  '''-----BEGIN PRIVATE KEY-----`\)''',
+]

@@ -1,0 +1,35 @@
+[Unit]
+# PAPER-TRADING executor for the Euronext window engine (the owner's go, 2026-12-11).
+# Sends the live shadow engine's buy decisions (data/ibkr-shadow) as orders to the
+# IBKR PAPER account only: it accepts only a paper port (4002) and refuses for good
+# (exit 3, no restart) if the session is not a single paper account (DU...).
+# Needs a second IB Gateway, logged in by the owner in "Paper Trading" mode, API port
+# 4002 with "Read-Only API" UNticked on that paper gateway only. Until then it waits.
+# Records: data/ibkr-paper/<date>/<stream>.jsonl. Scoreboard: pnpm euronext:paper.
+# Stop new orders at once (and cancel open ones): touch data/ibkr-paper/STOP
+#
+# Install and start:
+#   sudo cp deploy/window-ibkr-paper.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now window-ibkr-paper
+# Watch:  tail -f logs/ibkr-paper.log      Stop: sudo systemctl stop window-ibkr-paper
+Description=Paper trading of the Euronext window engine (IBKR PAPER account only)
+After=network-online.target window-ibkr-record.service window-ibkr-record-aex.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=trader
+WorkingDirectory=/srv/settlement-window
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/bin/sh -c 'exec node_modules/.bin/tsx src/ibkr/paperMain.ts >> logs/ibkr-paper.log 2>&1'
+Restart=on-failure
+RestartSec=20
+# 3 = not a paper account: stay down until the owner looks.
+RestartPreventExitStatus=3
+# SIGTERM reaches the executor (whole cgroup): it cancels its open orders first.
+TimeoutStopSec=15
+Nice=5
+
+[Install]
+WantedBy=multi-user.target
